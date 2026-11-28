@@ -2,6 +2,7 @@ const CATALOG={
  "brand": "PROTEIN & COSMETICS",
  "whatsapp": "201021602774",
  "facebook": "https://www.facebook.com/share/1N1dXxX8CC/",
+ "featured": ["p16","p21","p15","p51","p3","p30","p31"],
  "sections": [
   {
    "name": "البروتينات",
