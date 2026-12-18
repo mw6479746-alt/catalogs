@@ -70,7 +70,10 @@ footer .cta{margin:0 0 22px}
 <button id="ins" class="btn f" hidden>📲 تثبيت التطبيق</button>
 <footer><div class="cta" id="fc"></div><div id="cp"></div></footer>
 <script src="products.js"></script>
-<script>
+<script src="fb.js"></script>
+<script type="text/x-app" id="app">
+CATALOG_FINAL!==CATALOG&&Object.keys(CATALOG).forEach(function(k){delete CATALOG[k]}),Object.assign(CATALOG,CATALOG_FINAL);
+
 var C=CATALOG,P={},SEC={};C.sections.forEach(function(s){s.items.forEach(function(x){P[x.id]=x;SEC[x.id]=s.name})});
 function $(i){return document.getElementById(i)}
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
@@ -90,7 +93,7 @@ function priceTxt(x){var m=x.price,v=!!(x.variants&&x.variants.length);if(v)x.va
   return (v&&m<x.price?'<span>من </span>':'')+fmt(m)+' ج.م'+(x.gram?'<span> / لتر</span>':x.parts?'<span> / المجموعة</span>':'')}
 function clean(d){return String(d||'').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/\s+/g,' ').trim().slice(0,170)}
 var rail=$('rail'),dots=$('dots'),dt=$('dt'),cur=-1,items=ids.map(function(i){return P[i]});
-rail.innerHTML=items.slice().reverse().map(function(x,k){var idx=items.length-1-k;return '<div class="nc" data-i="'+idx+'"><img src="img-'+x.id+'.jpg" alt="'+esc(x.name)+'" loading="eager" onerror="this.style.visibility=\'hidden\'"></div>'}).join('');
+rail.innerHTML=items.slice().reverse().map(function(x,k){var idx=items.length-1-k;return '<div class="nc" data-i="'+idx+'"><img src="'+imgUrl(C,x.id)+'" alt="'+esc(x.name)+'" loading="eager" onerror="this.style.visibility=\'hidden\'"></div>'}).join('');
 dots.innerHTML=items.map(function(){return '<i></i>'}).join('');
 var cards=[].slice.call(rail.children);
 function setDetail(i){if(i===cur)return;cur=i;var x=items[i];dt.classList.add('sw');
@@ -111,5 +114,6 @@ ins.onclick=function(){if(dpr){dpr.prompt();dpr=null;ins.hidden=true}else alert(
 addEventListener('appinstalled',function(){ins.hidden=true});
 if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!sa)ins.hidden=false;
 if('IntersectionObserver' in window)new IntersectionObserver(function(e){ins.style.visibility=e[0].isIntersecting?'hidden':''},{threshold:.2}).observe(document.querySelector('footer'));
-if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
-</script></body></html>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+<script>startApp()</script></body></html>

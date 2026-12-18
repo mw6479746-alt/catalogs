@@ -1,5 +1,5 @@
-const CACHE='catalog-v9';
-const CORE=['./','./index.html','./products.js','./thumbs.js','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+const CACHE='catalog-v10';
+const CORE=['./','./index.html','./products.js','./fb.js','./thumbs.js','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 const INDEX=new URL('./index.html',self.registration.scope).href;
 function key(req){const u=new URL(req.url);return u.pathname.endsWith('/')?INDEX:u.origin+u.pathname}
 async function putOne(c,u,force){
@@ -44,6 +44,16 @@ self.addEventListener('fetch',e=>{
   const q=e.request;
   if(q.method!=='GET')return;
   const u=new URL(q.url);
+  // صور Cloudinary: من المحفوظ أولاً
+  if(u.hostname==='res.cloudinary.com'){
+    e.respondWith((async()=>{
+      const c=await caches.open(CACHE),hit=await c.match(q.url);
+      if(hit)return hit;
+      try{const r=await fetch(q.url,{mode:'cors'});if(r.ok)e.waitUntil(c.put(q.url,r.clone()));return r}
+      catch(_){return fetch(q)}
+    })());
+    return;
+  }
   if(u.origin!==location.origin)return;
   if(/admin\.html/.test(q.url)||/admin\.html/.test(q.referrer||''))return; // صفحة الإدارة دايماً من الشبكة
   const k=key(q),isProd=/\/products\.js$/.test(u.pathname);
