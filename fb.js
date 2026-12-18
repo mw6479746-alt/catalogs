@@ -11,7 +11,7 @@ function fbRead(ms){
   var ac=window.AbortController?new AbortController():null,t=ac&&setTimeout(function(){ac.abort()},ms||8000);
   return fetch(FB_DOC+'?key='+FB_KEY,{cache:'no-store',signal:ac?ac.signal:undefined}).then(function(r){
     if(r.status===404)return r.json().then(function(j){
-      if(/database/i.test((j.error||{}).message||''))throw new Error('قاعدة بيانات Firestore لسه ماتعملتش');return null});
+      if(!/Document .* not found/i.test((j.error||{}).message||''))throw new Error('قاعدة بيانات Firestore لسه ماتعملتش');return null});
     if(!r.ok)throw new Error('Firestore '+r.status);
     return r.json().then(function(j){return{data:JSON.parse(j.fields.json.stringValue),time:j.updateTime}});
   }).finally(function(){clearTimeout(t)});
