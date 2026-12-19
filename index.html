@@ -79,7 +79,7 @@ function $(i){return document.getElementById(i)}
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function fmt(n){return n.toLocaleString('en-US')}
 var wa=String(C.whatsapp||'').replace(/\D/g,''),fb=String(C.facebook||'').trim();
-$('tb').textContent=C.brand;$('wm').textContent=C.brand;document.title=C.brand;
+$('tb').textContent=C.brand;(function(){var u=C.urls&&C.urls.logo,l=document.querySelector('.top img');if(u&&l)l.src=u.replace('/upload/','/upload/f_auto,q_auto,w_200/')})();$('wm').textContent=C.brand;document.title=C.brand;
 $('tg').textContent=C.tagline||'بروتين الشعر ومستلزمات البيوتي سنتر بأسعار الجملة';
 function waLink(t){return 'https://wa.me/'+wa+(t?'?text='+encodeURIComponent(t):'')}
 if(wa)$('wa1').href=waLink('أهلاً، عايز أسأل عن منتجاتكم');else $('wa1').remove();
