@@ -2,7 +2,7 @@
 (function(){
 /* الصق هنا appId من Firebase: Project settings ← Your apps ← Web app */
 var APP_ID='1:302163432957:web:176a7f719b05582831b594';
-var MODEL='gemini-3.1-flash-live-preview';
+var MODELS=['gemini-4-live','gemini-3.8-live']; /* لو الأول فشل يجرب التاني */
 var MAX_MS=3*60*1000; /* أقصى مدة للمكالمة */
 var V='https://www.gstatic.com/firebasejs/13.5.1/';
 var LIVE=!!APP_ID&&!!navigator.mediaDevices&&!!window.AudioWorkletNode;
@@ -54,13 +54,18 @@ var SYS='إنتي "مي" مساعدة مبيعات في PROTEIN and COSMETICS، 
  'متوعديش بنتايج علاجية ولا تقولي معلومة مش موجودة في تفاصيل المنتج. الأسعار مش شاملة الشحن. '+
  'متاخديش اسم أو رقم أو عنوان بالصوت: اعرضي السلة وقولي للعميل يكتب بياناته ويدوس إرسال على واتساب.';
 
+/* نسجل سبب قفل الاتصال عشان يظهر في رسالة الخطأ */
+var why='',WS=window.WebSocket;
+window.WebSocket=function(u,p){var w=p===undefined?new WS(u):new WS(u,p);w.addEventListener('close',function(e){if(String(u).indexOf('BidiGenerateContent')>-1)why=e.code+' '+e.reason});return w};
+window.WebSocket.prototype=WS.prototype;['CONNECTING','OPEN','CLOSING','CLOSED'].forEach(function(k,i){window.WebSocket[k]=i});
 var lib=null;
 function load(){
   return lib||(lib=Promise.all([import(V+'firebase-app.js'),import(V+'firebase-ai.js')]).then(function(m){
     var app=m[0].initializeApp({apiKey:FB_KEY,projectId:FB_PROJECT,appId:APP_ID},'assistant'),ai=m[1];
-    return {ai:ai,model:ai.getLiveGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{
-      model:MODEL,systemInstruction:SYS,tools:TOOLS,
-      generationConfig:{responseModalities:[ai.ResponseModality.AUDIO],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}})};
+    var back=ai.getAI(app,{backend:new ai.GoogleAIBackend()});
+    return {ai:ai,models:MODELS.map(function(name){return ai.getLiveGenerativeModel(back,{
+      model:name,systemInstruction:SYS,tools:TOOLS,
+      generationConfig:{responseModalities:[ai.ResponseModality.AUDIO],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}})})};
   }).catch(function(e){lib=null;throw e}));
 }
 var old=document.getElementById('mic');
@@ -150,7 +155,9 @@ b.onclick=function(){
   if(!window.__drawn)return;
   busy=true;mood('think');say('ثانية واحدة...');
   load().then(function(l){
-    return l.model.connect().then(function(s){
+    var i=0;
+    function open(){return l.models[i].connect().catch(function(e){if(++i<l.models.length&&busy)return open();throw e})}
+    return open().then(function(s){
       if(!busy){s.close();return}
       session=s;
       return l.ai.startAudioConversation(s,{functionCallingHandler:handle}).then(function(t){
@@ -159,6 +166,6 @@ b.onclick=function(){
         tick=setInterval(function(){mood(actx&&actx.currentTime<endAt?'talk':'listen')},120);
       });
     });
-  }).catch(function(e){console.error(e);stop();alert('المساعدة مش متاحة دلوقتي، اطلب من الكتالوج عادي\n'+e.message)});
+  }).catch(function(e){console.error(e);stop();alert('المساعدة مش متاحة دلوقتي، اطلب من الكتالوج عادي\n'+e.message+(why?'\nالسبب: '+why:''))});
 };
 })();
