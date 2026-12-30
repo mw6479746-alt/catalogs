@@ -1,7 +1,7 @@
 /* المساعدة الصوتية - Gemini Live عن طريق Firebase AI Logic */
 (function(){
 /* الصق هنا appId من Firebase: Project settings ← Your apps ← Web app */
-var APP_ID='';
+var APP_ID='1:302163432957:web:176a7f719b05582831b594';
 var MODEL='gemini-3.1-flash-live-preview';
 var MAX_MS=3*60*1000; /* أقصى مدة للمكالمة */
 var V='https://www.gstatic.com/firebasejs/13.5.1/';
@@ -20,7 +20,7 @@ function key(id,variant,part,grams){
   return {k:k};
 }
 function info(x){
-  return {id:x.id,name:x.name,price:x.price,unit:x.gram?'لتر':x.parts?'مجموعة':'قطعة',price_per_gram:x.gram,details:x.desc,
+  return {id:x.id,name:x.name,price:x.price,unit:x.gram?'لتر':x.parts?'مجموعة':'قطعة',price_per_gram:x.gram,details:(x.desc||'').slice(0,200),
     variants:(x.variants||[]).map(function(v){return {variant_id:v.id,name:v.n,price:v.p||x.price,details:v.d}}),
     parts:(x.parts||[]).map(function(a,i){return {part:i,name:a.n,price:a.p}})};
 }
